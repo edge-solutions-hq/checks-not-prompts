@@ -156,3 +156,18 @@ test("a list that goes on into code is a copy", () => {
   const code = clone(at("a.ts", 1, 4), at("b.ts", 1, 4), '  Fn,\n  vec3\n} from "three/tsl";\nrun(Fn);', "renamed");
   assert.deepEqual(newCopies(report(code), none), ["a.ts:1-4 copies b.ts:1-4"]);
 });
+
+test("a map of names closed by a type check is names only", () => {
+  const closings = ["}", "} as const;", "} satisfies Icons;", "} as const satisfies Record<string, LucideIcon | Record<string, LucideIcon>>;"];
+  for (const closing of closings) {
+    const map = `  zoomIn: ZoomIn,\n  zoomOut: ZoomOut\n${closing}`;
+    assert.deepEqual(newCopies(report(clone(at("a.ts", 1, 3), at("b.ts", 1, 3), map, "renamed")), none), [], closing);
+  }
+});
+
+test("a map of names closed by any code is still a copy", () => {
+  for (const closing of ["}.zoomIn(scale);", "} as const satisfies Icons, run(Fn);", "} as Icons;", "} as const; run();"]) {
+    const map = `  zoomIn: ZoomIn,\n  zoomOut: ZoomOut\n${closing}`;
+    assert.deepEqual(newCopies(report(clone(at("a.ts", 1, 3), at("b.ts", 1, 3), map, "renamed")), none), ["a.ts:1-3 copies b.ts:1-3"], closing);
+  }
+});
