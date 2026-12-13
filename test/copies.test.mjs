@@ -166,7 +166,7 @@ test("a map of names closed by a type check is names only", () => {
 });
 
 test("a map of names closed by any code is still a copy", () => {
-  for (const closing of ["}.zoomIn(scale);", "} as const satisfies Icons, run(Fn);", "} as Icons;", "} as const;", "} satisfies Icons;", "} as const; run();", "} as const satisfies Icons, other.value || fallback.value", "} as const satisfies Icons || other.value;", "} as const satisfies Record<string, Icon> other;"]) {
+  for (const closing of ["}.zoomIn(scale);", "} as const satisfies Icons, run(Fn);", "} as Icons;", "} as const satisfies Icons", "} as const satisfies unknown<other.value>", "} as const;", "} satisfies Icons;", "} as const; run();", "} as const satisfies Icons, other.value || fallback.value", "} as const satisfies Icons || other.value;", "} as const satisfies Record<string, Icon> other;"]) {
     const map = `  zoomIn: ZoomIn,\n  zoomOut: ZoomOut\n${closing}`;
     assert.deepEqual(newCopies(report(clone(at("a.ts", 1, 3), at("b.ts", 1, 3), map, "renamed")), none), ["a.ts:1-3 copies b.ts:1-3"], closing);
   }
