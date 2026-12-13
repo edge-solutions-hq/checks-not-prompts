@@ -158,7 +158,7 @@ test("a list that goes on into code is a copy", () => {
 });
 
 test("a map of names closed by a type check is names only", () => {
-  const closings = ["}", "} as const;", "} satisfies Icons;", "} as const satisfies Record<string, LucideIcon | Record<string, LucideIcon>>;"];
+  const closings = ["}", "} as const satisfies Icons;", "} as const satisfies Icons;\r", "} as const satisfies Record<string, LucideIcon | Record<string, LucideIcon>>;"];
   for (const closing of closings) {
     const map = `  zoomIn: ZoomIn,\n  zoomOut: ZoomOut\n${closing}`;
     assert.deepEqual(newCopies(report(clone(at("a.ts", 1, 3), at("b.ts", 1, 3), map, "renamed")), none), [], closing);
@@ -166,7 +166,7 @@ test("a map of names closed by a type check is names only", () => {
 });
 
 test("a map of names closed by any code is still a copy", () => {
-  for (const closing of ["}.zoomIn(scale);", "} as const satisfies Icons, run(Fn);", "} as Icons;", "} as const; run();"]) {
+  for (const closing of ["}.zoomIn(scale);", "} as const satisfies Icons, run(Fn);", "} as Icons;", "} as const satisfies Icons", "} as const satisfies unknown<other.value>", "} as const\rsatisfies\rother.value;", "} as const\u2028satisfies Icons;", "} as const;", "} satisfies Icons;", "} as const; run();", "} as const satisfies Icons, other.value || fallback.value", "} as const satisfies Icons || other.value;", "} as const satisfies Record<string, Icon> other;"]) {
     const map = `  zoomIn: ZoomIn,\n  zoomOut: ZoomOut\n${closing}`;
     assert.deepEqual(newCopies(report(clone(at("a.ts", 1, 3), at("b.ts", 1, 3), map, "renamed")), none), ["a.ts:1-3 copies b.ts:1-3"], closing);
   }
