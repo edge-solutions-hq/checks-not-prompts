@@ -15,8 +15,10 @@ const ITEM = String.raw`(type\s+)?${VALUE}(\s+as\s+${NAME})?`;
 const NAME_ENTRY = new RegExp(String.raw`^\s*(${NAME}\s*:\s*${VALUE}\s*,?|${ITEM}\s*,)\s*$`);
 const LAST_ITEM = new RegExp(String.raw`^\s*${ITEM}\s*$`);
 const LIST_OPEN = /^\s*((import|export)(\s+type)?\s*)?\{\s*$/;
-const TYPE_CHECK = String.raw`(\s+as\s+const)?(\s+satisfies\s+[\w$.<>,|\s]+)?`;
-const LIST_CLOSE = new RegExp(String.raw`^\s*\}(\s*from\s*("[^"]*"|'[^']*')|${TYPE_CHECK})\s*;?\s*$`);
+const union = (type) => String.raw`${type}(\s*\|\s*${type})*`;
+const withArguments = (argument) => String.raw`${VALUE}(<\s*${argument}(\s*,\s*${argument})*\s*>)?`;
+const TYPE = union(withArguments(union(withArguments(union(VALUE)))));
+const LIST_CLOSE = new RegExp(String.raw`^\s*\}(\s*from\s*("[^"]*"|'[^']*')|\s+as\s+const\s+satisfies\s+${TYPE})?\s*;?\s*$`);
 
 const names = (text) => {
   const entries = text.split("\n").filter((entry) => entry.trim());
