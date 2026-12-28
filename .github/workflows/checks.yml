@@ -52,16 +52,16 @@ jobs:
         run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" comments
       - name: No new ignore markers
         if: inputs.ignore-markers && github.event_name == 'pull_request'
-        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" ignore-markers "${{ github.event.pull_request.base.sha }}"
+        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" ignore-markers "HEAD^1"
       - name: No new copies
         if: inputs.copies && github.event_name == 'pull_request'
-        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" copies "--base=${{ github.event.pull_request.base.sha }}"
+        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" copies "--base=HEAD^1"
       - name: ADR names follow their titles
         if: inputs.adr-names
         run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" adr-names
       - name: Frozen files unchanged
         if: inputs.frozen && github.event_name == 'pull_request'
-        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" frozen "--base=${{ github.event.pull_request.base.sha }}"
+        run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" frozen "--base=HEAD^1"
       - name: Setup meets the minimum
         if: inputs.setup
         run: npx -y "github:edge-solutions-hq/checks-not-prompts#${{ inputs.version }}" setup
@@ -96,4 +96,4 @@ jobs:
       - name: Scan the pull request's commits
         run: >-
           "$RUNNER_TEMP/gitleaks" git --no-banner --redact --exit-code 1
-          --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          --log-opts="HEAD^1..${{ github.event.pull_request.head.sha }}"
